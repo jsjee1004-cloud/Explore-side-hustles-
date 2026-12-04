@@ -25,21 +25,19 @@
 
 ## 배포 (GitHub Pages)
 
-> 현재 저장소가 아직 만들어지지 않아 **로컬 완성 + 브라우저 검증** 상태입니다. 아래 순서로 올리면 됩니다.
-
-1. GitHub에서 새 저장소 `sidejob-finder`를 만듭니다(Public).
-2. 이 폴더는 이미 `main` 브랜치로 커밋되어 있습니다. 원격만 연결해 push합니다.
+1. 저장소: `jsjee1004-cloud/Explore-side-hustles-` (Public, `main` 브랜치)
+2. 원격 연결 후 push:
    ```bash
    cd projects/sidejob-finder
-   git remote add origin https://github.com/jsjee1004-cloud/sidejob-finder.git
+   git remote add origin https://github.com/jsjee1004-cloud/Explore-side-hustles-.git
    git push -u origin main
    ```
 3. 저장소 **Settings → Pages**에서 Source를 `Deploy from a branch` / `main` / `/ (root)`로 설정합니다.
-4. 주소 확인: `https://jsjee1004-cloud.github.io/sidejob-finder/`
+4. 주소 확인: `https://jsjee1004-cloud.github.io/Explore-side-hustles-/`
 
 ### 저장소 이름을 바꿀 경우
 
-`index.html`의 canonical·OG URL, `robots.txt`의 Sitemap, `sitemap.xml`의 `<loc>`, 결과 복사 문구의 링크를 새 주소로 바꿔 주세요. 검색: `jsjee1004-cloud.github.io/sidejob-finder`.
+`index.html`의 canonical·OG URL, `robots.txt`의 Sitemap, `sitemap.xml`의 `<loc>`, 결과 복사 문구의 링크를 새 주소로 바꿔 주세요. 검색: `jsjee1004-cloud.github.io/Explore-side-hustles-`.
 
 ### 검색엔진 등록
 
