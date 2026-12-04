@@ -28,13 +28,9 @@
 > 현재 저장소가 아직 만들어지지 않아 **로컬 완성 + 브라우저 검증** 상태입니다. 아래 순서로 올리면 됩니다.
 
 1. GitHub에서 새 저장소 `sidejob-finder`를 만듭니다(Public).
-2. 이 폴더를 그대로 push합니다.
+2. 이 폴더는 이미 `main` 브랜치로 커밋되어 있습니다. 원격만 연결해 push합니다.
    ```bash
    cd projects/sidejob-finder
-   git init
-   git add .
-   git commit -m "feat: 생활패턴 맞춤 부업 추천 웹앱"
-   git branch -M main
    git remote add origin https://github.com/jsjee1004-cloud/sidejob-finder.git
    git push -u origin main
    ```
