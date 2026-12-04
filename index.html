@@ -151,6 +151,10 @@ a{color:var(--brand-ink)}
 .hero-stats li{min-width:0;background:var(--hero-chip);border:1px solid var(--hero-line);border-radius:13px;padding:9px 11px}
 .hero-stats b{display:block;font-size:1.02rem;font-weight:850;letter-spacing:-.02em;white-space:nowrap}
 .hero-stats span{display:block;font-size:.7rem;color:rgba(255,255,255,.78);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){
+  .topnav .nav-btn{font-size:.78rem;padding:13px 4px 11px}
+  .brand{font-size:.9rem}
+}
 @media (max-width:520px){
   .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chip{min-height:40px;padding:6px 11px;font-size:.82rem}
@@ -336,6 +340,7 @@ details.more[open] summary::after{content:"－"}
 .stickybar .wrap{display:flex;gap:9px;align-items:center;justify-content:space-between}
 .stickybar .info{min-width:0;font-size:.72rem;color:var(--muted);line-height:1.4}
 .stickybar .info b{display:block;color:var(--text);font-size:.82rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stickybar .info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stickybar .btn{flex:0 0 auto}
 footer{padding:22px 0 30px;color:var(--muted);font-size:.72rem;line-height:1.65}
 footer p{margin:3px 0;word-break:keep-all}
@@ -376,7 +381,7 @@ footer p{margin:3px 0;word-break:keep-all}
   <div class="wrap" role="tablist">
     <button type="button" class="nav-btn" id="nav-finder" role="tab" aria-selected="true" aria-controls="panel-finder">🔎 맞춤 진단</button>
     <button type="button" class="nav-btn" id="nav-list" role="tab" aria-selected="false" aria-controls="panel-list">📋 부업 28종</button>
-    <button type="button" class="nav-btn" id="nav-guide" role="tab" aria-selected="false" aria-controls="panel-guide">🛡️ 안전·세금 가이드</button>
+    <button type="button" class="nav-btn" id="nav-guide" role="tab" aria-selected="false" aria-controls="panel-guide">🛡️ 안전·세금</button>
   </div>
 </nav>
 
