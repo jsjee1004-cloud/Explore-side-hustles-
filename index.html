@@ -154,6 +154,7 @@ a{color:var(--brand-ink)}
 @media (max-width:520px){
   .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chip{min-height:40px;padding:6px 11px;font-size:.82rem}
+  .filters{flex-wrap:wrap;overflow:visible;padding-bottom:4px}
 }
 .presets{margin-top:14px;position:relative;z-index:2}
 .presets .ttl{font-size:.72rem;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:6px}
@@ -1138,6 +1139,7 @@ let resultFilter = "all";
 let listFilter = "all";
 let listQuery = "";
 let lastResults = null;
+let showAllResults = false;
 
 function saveState(){
   try{
@@ -1282,6 +1284,7 @@ function evaluate(job){
 }
 
 function runMatch(){
+  showAllResults = false;
   const all = JOBS.map(evaluate);
   const eligible = all.filter(r=>r.eligible).sort((a,b)=>b.score-a.score || a.job.diff-b.job.diff || b.job.income[1]-a.job.income[1]);
   const near = all.filter(r=>!r.eligible).sort((a,b)=>(a.gaps.length-b.gaps.length) || (b.score-a.score));
@@ -1402,13 +1405,19 @@ function renderResults(){
   $("#resultCount").textContent = list.length + "개 추천";
   $("#resultTitle").textContent = list.length ? `내 조건에 맞는 부업 ${list.length}개를 찾았어요` : "조건에 맞는 부업을 찾지 못했어요";
   $("#resultSub").textContent = list.length
-    ? "적합도가 높은 순서예요. 카드를 눌러 시작 방법과 주의사항을 확인하세요."
+    ? (list.length > 6 && !showAllResults
+        ? "적합도가 높은 상위 6개를 먼저 보여드려요. 카드를 눌러 시작 방법과 주의사항을 확인하세요."
+        : "적합도가 높은 순서예요. 카드를 눌러 시작 방법과 주의사항을 확인하세요.")
     : "아래 '조건을 조금 바꾸면 가능한 부업'을 참고해 조건을 완화해 보세요.";
   renderCond();
   $("#skillHint").classList.toggle("hidden", state.skills.size > 0);
 
-  $("#recommendList").innerHTML = top.length
-    ? top.map((r,i)=>jobCardHtml(r, i+1)).join("")
+  const shown = showAllResults ? list : top;
+  $("#recommendList").innerHTML = shown.length
+    ? shown.map((r,i)=>jobCardHtml(r, i+1)).join("")
+      + (list.length > 6 && !showAllResults
+          ? `<button type="button" class="btn ghost block" id="moreResults" style="margin-top:12px">나머지 ${list.length - 6}개 더 보기</button>`
+          : "")
     : `<p class="empty">선택한 필터에 맞는 부업이 없습니다. 다른 필터를 눌러보세요.</p>`;
 
   // 비교
@@ -1548,10 +1557,17 @@ $("#resetBtn").addEventListener("click", ()=>{
   toast("조건을 처음 상태로 되돌렸어요");
 });
 
+$("#recommendList").addEventListener("click", e=>{
+  if(e.target.closest("#moreResults")){
+    showAllResults = true;
+    renderResults();
+  }
+});
 $("#resultFilters").addEventListener("click", e=>{
   const chip = e.target.closest("[data-filter]");
   if(!chip) return;
   resultFilter = chip.dataset.filter;
+  showAllResults = false;
   renderResults();
 });
 
