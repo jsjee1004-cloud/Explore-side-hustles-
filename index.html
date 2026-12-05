@@ -1377,7 +1377,7 @@ function buildQuery(kw, job, site){
   if(!site || site.full === false || !site.regionAware) return kw;
   const detail = (state.regionDetail || "").trim();
   const region = (state.region || "").trim();
-  let q = detail || region;
+  let q = region || detail;
   if(!q && state.reach === "home") q = "재택";
   if(!q && site.timeAware) q = pickTimeWord(job) || "";
   return q ? (q + " " + kw) : kw;
