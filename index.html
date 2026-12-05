@@ -1844,6 +1844,7 @@ $("#regionSel").addEventListener("change", e=>{
 $("#regionDetail").addEventListener("input", e=>{
   state.regionDetail = e.target.value.slice(0,14);
   saveState();
+  if(lastResults) renderSiteSection();
 });
 $("#copyExclBtn").addEventListener("click", async ()=>{
   const ok = await copyText(EXCLUDED.join(" "));
