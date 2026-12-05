@@ -592,7 +592,7 @@ footer p{margin:3px 0;word-break:keep-all}
       <div class="card-head">
         <div>
           <h3>🏢 내 조건으로 검증 채용사이트 바로 찾기</h3>
-          <p class="sub">위에서 고른 지역·시간대·역량이 검색어에 자동으로 들어갑니다. 아래 8곳은 2026년 12월 5일 직접 검색해 정상 동작(검색어 반영·404 아님)을 확인한 공식 사이트입니다.</p>
+          <p class="sub">고른 지역·활동반경·시간대·역량을 검색어로 자동 조합합니다. 아르바이트·정부 사이트는 지역까지, 채용·외주 사이트는 직무 키워드 중심으로 들어갑니다. 아래 8곳은 2026년 12월 5일 직접 검색해 정상 동작(검색어 반영·404 아님)을 확인한 공식 사이트입니다.</p>
         </div>
         <span class="badge ok">🛡️ 비인증·생체실험·불법 알바 제외</span>
       </div>
@@ -1238,15 +1238,15 @@ const AFFILIATE = {
    검증 채용·부업 사이트 (2026-12-05 브라우저로 직접 검색해 확인)
    ========================================================= */
 const SITES = [
-  {id:"work24", name:"고용24", em:"🏛️", kind:"정부 공식", note:"고용24 인증·입사지원 가능 공고", timeAware:true,
+  {id:"work24", name:"고용24", em:"🏛️", kind:"정부 공식", note:"고용24 인증·입사지원 가능 공고", regionAware:true, timeAware:true,
    url:q=>"https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword="+encodeURIComponent(q)},
   {id:"jobkorea", name:"잡코리아", em:"💼", kind:"채용", note:"기업 채용공고·기업정보 확인",
    url:q=>"https://www.jobkorea.co.kr/Search/?stext="+encodeURIComponent(q)},
   {id:"saramin", name:"사람인", em:"👔", kind:"채용", note:"공고와 기업 리뷰를 함께 확인",
    url:q=>"https://www.saramin.co.kr/zf_user/search?searchword="+encodeURIComponent(q)},
-  {id:"albamon", name:"알바몬", em:"🧑‍🍳", kind:"아르바이트", note:"단기·주말 아르바이트", timeAware:true,
+  {id:"albamon", name:"알바몬", em:"🧑‍🍳", kind:"아르바이트", note:"단기·주말 아르바이트", regionAware:true, timeAware:true,
    url:q=>"https://www.albamon.com/total-search?keyword="+encodeURIComponent(q)},
-  {id:"alba", name:"알바천국", em:"🌈", kind:"아르바이트", note:"지역·시간대 아르바이트", timeAware:true,
+  {id:"alba", name:"알바천국", em:"🌈", kind:"아르바이트", note:"지역·시간대 아르바이트", regionAware:true, timeAware:true,
    url:q=>"https://www.alba.co.kr/search/Search?section=ALL&srchType=ALL&clsType=search&EasySearch=mainSearch&wsSrchWord="+encodeURIComponent(q)},
   {id:"incruit", name:"인크루트", em:"📋", kind:"채용", note:"정규직·계약직 채용공고",
    url:q=>"https://m.incruit.com/jobdb_list/searchjob.asp?col=job_all&il=y&kw="+encodeURIComponent(q)},
@@ -1373,19 +1373,14 @@ function pickTimeWord(job){
   const hit = order.find(s=>shared.includes(s) && TIME_WORD[s]);
   return hit ? TIME_WORD[hit] : "";
 }
-function buildQuery(kw, job, withTime){
-  const t = [];
-  const region = (state.region || "").trim();
+function buildQuery(kw, job, site){
+  if(!site || site.full === false || !site.regionAware) return kw;
   const detail = (state.regionDetail || "").trim();
-  if(region) t.push(region);
-  if(region && detail) t.push(detail);
-  if(state.reach === "home") t.push("재택");
-  if(withTime){
-    const w = pickTimeWord(job);
-    if(w) t.push(w);
-  }
-  t.push(kw);
-  return t.join(" ").replace(/\s+/g, " ").trim();
+  const region = (state.region || "").trim();
+  let q = detail || region;
+  if(!q && state.reach === "home") q = "재택";
+  if(!q && site.timeAware) q = pickTimeWord(job) || "";
+  return q ? (q + " " + kw) : kw;
 }
 function topJob(){
   return lastResults && lastResults.eligible.length ? lastResults.eligible[0].job : null;
@@ -1400,10 +1395,8 @@ function currentKeyword(){
 function jobSitesHtml(job){
   const m = JOB_SITES[job.id];
   if(!m) return "";
-  const links = m.sites.map(id=>SITE_BY_ID[id]).filter(Boolean).map(s=>{
-    const q = s.full === false ? m.kw : buildQuery(m.kw, job, !!s.timeAware);
-    return `<a href="${esc(s.url(q))}" target="_blank" rel="noopener noreferrer">${s.em} ${esc(s.name)}</a>`;
-  }).join("");
+  const links = m.sites.map(id=>SITE_BY_ID[id]).filter(Boolean).map(s=>
+    `<a href="${esc(s.url(buildQuery(m.kw, job, s)))}" target="_blank" rel="noopener noreferrer">${s.em} ${esc(s.name)}</a>`).join("");
   return `<div class="jsites"><span class="jlbl">🔎 ${esc(m.kw)} 채용 찾기</span>${links}</div>`;
 }
 function renderSiteSection(){
@@ -1416,9 +1409,11 @@ function renderSiteSection(){
     state.skills.size ? [...state.skills].slice(0,2).map(s=>SKILL_LABEL[s]).join("·") : "역량 미선택"
   ];
   $("#siteCond").innerHTML = conds.map(c=>`<span class="pick">${esc(c)}</span>`).join("");
-  $("#siteQuery").innerHTML = `자동으로 들어가는 검색어: <b>${esc(buildQuery(kw, top, true))}</b> — 아르바이트 사이트에는 시간대까지, 채용·외주 사이트에는 직무 키워드 중심으로 들어갑니다.`;
+  const qAlba = buildQuery(kw, top, SITE_BY_ID["alba"]);
+  const qJob = buildQuery(kw, top, SITE_BY_ID["jobkorea"]);
+  $("#siteQuery").innerHTML = `자동으로 들어가는 검색어: 아르바이트·정부 사이트 <b>${esc(qAlba)}</b>, 채용·외주 사이트 <b>${esc(qJob)}</b> — 결과가 0건이 되지 않도록 조건은 핵심 한 단어만 더합니다.`;
   $("#siteGrid").innerHTML = SITES.map(s=>{
-    const q = s.full === false ? kw : buildQuery(kw, top, !!s.timeAware);
+    const q = buildQuery(kw, top, s);
     return `<a class="site-btn" href="${esc(s.url(q))}" target="_blank" rel="noopener noreferrer">
       <span class="sh"><span class="em" aria-hidden="true">${s.em}</span><b>${esc(s.name)}</b><span class="go" aria-hidden="true">↗</span></span>
       <span class="kind">${esc(s.kind)}</span>
@@ -1870,7 +1865,7 @@ function buildResultText(){
     lines.push(`   시작: ${j.platforms.map(p=>p.n).join(", ")}`);
   });
   lines.push("");
-  lines.push("검증 채용사이트 검색어: " + buildQuery(currentKeyword(), topJob(), true));
+  lines.push("검증 채용사이트 검색어: " + buildQuery(currentKeyword(), topJob(), SITE_BY_ID["alba"]));
   lines.push("채용사이트: " + SITES.map(s=>s.name).join(", "));
   lines.push("");
   lines.push("더 보기: https://jsjee1004-cloud.github.io/Explore-side-hustles-/");
